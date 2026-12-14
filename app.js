@@ -48,7 +48,7 @@ function parseCSV(text) {
         const companyName = columns[0].trim();
         
         if (companyName) {
-            companies.push(companyName);
+            companies.push({ name: companyName, number: companies.length + 1 });
         }
     }
     
@@ -100,10 +100,16 @@ function renderCompanies(data) {
     
     document.getElementById("no-results").style.display = "none";
     
-    data.forEach(name => {
+    const numberFormat = new Intl.NumberFormat("ar-SA-u-nu-arab", { useGrouping: false });
+    data.forEach(({ name, number }) => {
         const item = document.createElement("div");
         item.className = "company-item";
-        item.textContent = name;
+        const label = document.createElement("span");
+        label.dir = "rtl";
+        const marker = document.createElement("bdi");
+        marker.textContent = numberFormat.format(number);
+        label.append(marker, ". ", name);
+        item.appendChild(label);
         
         listContainer.appendChild(item);
     });
@@ -116,7 +122,7 @@ function initTableSearch() {
     searchInput.addEventListener("input", (e) => {
         const query = e.target.value.trim().toLowerCase();
         
-        const filtered = companies.filter(name => {
+        const filtered = companies.filter(({ name }) => {
             return name.toLowerCase().includes(query);
         });
         
