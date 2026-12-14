@@ -5,127 +5,127 @@ let companies = [];
 
 // تهيئة عناصر الصفحة بعد التحميل الكامل
 document.addEventListener("DOMContentLoaded", () => {
-    initTheme();
-    loadCompaniesCSV();
+ initTheme();
+ loadCompaniesCSV();
 });
 
 // 1. جلب وقراءة ملف CSV
 async function loadCompaniesCSV() {
-    try {
-        // جلب الملف من المجلد (أو المستودع على GitHub)
-        const response = await fetch('companies.csv');
-        if (!response.ok) {
-            throw new Error("فشل في تحميل ملف companies.csv.");
-        }
-        
-        const csvText = await response.text();
-        parseCSV(csvText);
-    } catch (error) {
-        console.error("Error loading CSV:", error);
-        const noResults = document.getElementById("no-results");
-        noResults.textContent = "خطأ: تعذر تحميل ملف الشركات المعتمدة (companies.csv). يرجى التأكد من رفع ملف الـ CSV في المستودع.";
-        noResults.style.display = "block";
-    }
+ try {
+ // جلب الملف من المجلد (أو المستودع على GitHub)
+ const response = await fetch('companies.csv');
+ if (!response.ok) {
+ throw new Error("فشل في تحميل ملف companies.csv.");
+ }
+ 
+ const csvText = await response.text();
+ parseCSV(csvText);
+ } catch (error) {
+ console.error("Error loading CSV:", error);
+ const noResults = document.getElementById("no-results");
+ noResults.textContent = "خطأ: تعذر تحميل ملف الشركات المعتمدة (companies.csv). يرجى التأكد من رفع ملف الـ CSV في المستودع.";
+ noResults.style.display = "block";
+ }
 }
 
 // 2. تحليل نصوص الـ CSV المكونة من عمود واحد (أسماء الشركات)
 function parseCSV(text) {
-    // تقسيم النص إلى أسطر وتصفية الأسطر الفارغة
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    
-    if (lines.length <= 1) {
-        document.getElementById("no-results").textContent = "قائمة الشركات المعتمدة فارغة حالياً.";
-        document.getElementById("no-results").style.display = "block";
-        return;
-    }
-    
-    companies = [];
-    
-    // قراءة الأسطر بدءاً من السطر الثاني (تخطي العناوين)
-    for (let i = 1; i < lines.length; i++) {
-        // نأخذ العمود الأول من كل سطر
-        const columns = lines[i].split(",");
-        const companyName = columns[0].trim();
-        
-        if (companyName) {
-            companies.push({ name: companyName, number: companies.length + 1 });
-        }
-    }
-    
-    // عرض القائمة وتفعيل البحث
-    renderCompanies(companies);
-    initTableSearch();
+ // تقسيم النص إلى أسطر وتصفية الأسطر الفارغة
+ const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+ 
+ if (lines.length <= 1) {
+ document.getElementById("no-results").textContent = "قائمة الشركات المعتمدة فارغة حالياً.";
+ document.getElementById("no-results").style.display = "block";
+ return;
+ }
+ 
+ companies = [];
+ 
+ // قراءة الأسطر بدءاً من السطر الثاني (تخطي العناوين)
+ for (let i = 1; i < lines.length; i++) {
+ // نأخذ العمود الأول من كل سطر
+ const columns = lines[i].split(",");
+ const companyName = columns[0].trim();
+ 
+ if (companyName) {
+ companies.push({ name: companyName, number: companies.length + 1 });
+ }
+ }
+ 
+ // عرض القائمة وتفعيل البحث
+ renderCompanies(companies);
+ initTableSearch();
 }
 
 // 3. إدارة المظهر (الوضع الداكن / الفاتح)
 function initTheme() {
-    const themeToggleBtn = document.getElementById("theme-toggle");
-    const sunIcon = document.getElementById("theme-icon-sun");
-    const moonIcon = document.getElementById("theme-icon-moon");
-    
-    const savedTheme = localStorage.getItem("theme") || 
-                       (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    
-    setTheme(savedTheme);
-    
-    themeToggleBtn.addEventListener("click", () => {
-        const currentTheme = document.documentElement.getAttribute("data-theme");
-        const newTheme = currentTheme === "dark" ? "light" : "dark";
-        setTheme(newTheme);
-    });
+ const themeToggleBtn = document.getElementById("theme-toggle");
+ const sunIcon = document.getElementById("theme-icon-sun");
+ const moonIcon = document.getElementById("theme-icon-moon");
+ 
+ const savedTheme = localStorage.getItem("theme") || 
+ (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+ 
+ setTheme(savedTheme);
+ 
+ themeToggleBtn.addEventListener("click", () => {
+ const currentTheme = document.documentElement.getAttribute("data-theme");
+ const newTheme = currentTheme === "dark" ? "light" : "dark";
+ setTheme(newTheme);
+ });
 
-    function setTheme(theme) {
-        document.documentElement.setAttribute("data-theme", theme);
-        localStorage.setItem("theme", theme);
-        
-        if (theme === "dark") {
-            sunIcon.style.display = "block";
-            moonIcon.style.display = "none";
-        } else {
-            sunIcon.style.display = "none";
-            moonIcon.style.display = "block";
-        }
-    }
+ function setTheme(theme) {
+ document.documentElement.setAttribute("data-theme", theme);
+ localStorage.setItem("theme", theme);
+ 
+ if (theme === "dark") {
+ sunIcon.style.display = "block";
+ moonIcon.style.display = "none";
+ } else {
+ sunIcon.style.display = "none";
+ moonIcon.style.display = "block";
+ }
+ }
 }
 
 // 4. توليد وعرض عناصر القائمة للزوار للقراءة والبحث فقط
 function renderCompanies(data) {
-    const listContainer = document.getElementById("company-list");
-    listContainer.innerHTML = "";
-    
-    if (data.length === 0) {
-        document.getElementById("no-results").style.display = "block";
-        return;
-    }
-    
-    document.getElementById("no-results").style.display = "none";
-    
-    const numberFormat = new Intl.NumberFormat("ar-SA-u-nu-arab", { useGrouping: false });
-    data.forEach(({ name, number }) => {
-        const item = document.createElement("div");
-        item.className = "company-item";
-        const label = document.createElement("span");
-        label.dir = "rtl";
-        const marker = document.createElement("bdi");
-        marker.textContent = numberFormat.format(number);
-        label.append(marker, ". ", name);
-        item.appendChild(label);
-        
-        listContainer.appendChild(item);
-    });
+ const listContainer = document.getElementById("company-list");
+ listContainer.innerHTML = "";
+ 
+ if (data.length === 0) {
+ document.getElementById("no-results").style.display = "block";
+ return;
+ }
+ 
+ document.getElementById("no-results").style.display = "none";
+ 
+ const numberFormat = new Intl.NumberFormat("en-US-u-nu-latn", { useGrouping: false });
+ data.forEach(({ name, number }) => {
+ const item = document.createElement("div");
+ item.className = "company-item";
+ const label = document.createElement("span");
+ label.dir = "rtl";
+ const marker = document.createElement("bdi");
+ marker.textContent = numberFormat.format(number);
+ label.append(marker, ". ", name);
+ item.appendChild(label);
+ 
+ listContainer.appendChild(item);
+ });
 }
 
 // 5. منطق البحث الفوري والفلترة
 function initTableSearch() {
-    const searchInput = document.getElementById("search-input");
-    
-    searchInput.addEventListener("input", (e) => {
-        const query = e.target.value.trim().toLowerCase();
-        
-        const filtered = companies.filter(({ name }) => {
-            return name.toLowerCase().includes(query);
-        });
-        
-        renderCompanies(filtered);
-    });
+ const searchInput = document.getElementById("search-input");
+ 
+ searchInput.addEventListener("input", (e) => {
+ const query = e.target.value.trim().toLowerCase();
+ 
+ const filtered = companies.filter(({ name }) => {
+ return name.toLowerCase().includes(query);
+ });
+ 
+ renderCompanies(filtered);
+ });
 }
